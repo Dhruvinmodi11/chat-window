@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generating Assessment - Expert Therapy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .waiting-container {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .waiting-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .waiting-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .progress-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .progress-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .progress-description {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .session-info {
+            background: #e3f2fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .session-id {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #1976d2;
+            word-break: break-all;
+        }
+
+        .status-message {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 20px;
+            min-height: 20px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .retry-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .retry-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .retry-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .dots {
+            display: inline-block;
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="waiting-container">
+        <div class="spinner"></div>
+        
+        <h1 class="waiting-title">Generating Assessment</h1>
+        <p class="waiting-subtitle">Please wait while we analyze your session and generate your personalized assessment.</p>
+        
+        <div class="progress-info">
+            <div class="progress-title">What's happening?</div>
+            <div class="progress-description">
+                Our AI is analyzing your conversation, evaluating your responses, and generating a comprehensive assessment with detailed feedback and recommendations.
+            </div>
+        </div>
+        
+        <div class="session-info">
+            <div style="font-weight: 600; color: #2c3e50; margin-bottom: 5px;">Session ID:</div>
+            <div class="session-id" id="sessionId">Loading...</div>
+        </div>
+        
+        <div class="status-message" id="statusMessage">
+            Checking assessment status<span class="dots"></span>
+        </div>
+        
+        <div class="error-message" id="errorMessage">
+            <strong>Error:</strong> <span id="errorText"></span>
+            <br><br>
+            <button class="retry-btn" onclick="retryCheck()">Retry</button>
+        </div>
+    </div>
+    
+    <script src="/mk/static/js/simple-auth.js"></script>
+    <script>
+        let sessionId = null;
+        let checkInterval = null;
+        let retryCount = 0;
+        const maxRetries = 10;
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get session ID from URL
+            const pathParts = window.location.pathname.split('/');
+            sessionId = pathParts[pathParts.length - 1];
+            
+            if (sessionId) {
+                document.getElementById('sessionId').textContent = sessionId;
+                startCheckingAssessment();
+            } else {
+                showError('Session ID not found in URL');
+            }
+        });
+        
+        // Start checking assessment status
+        function startCheckingAssessment() {
+            updateStatus('Checking assessment status<span class="dots"></span>');
+            checkAssessmentStatus();
+            
+            // Check every 3 seconds
+            checkInterval = setInterval(checkAssessmentStatus, 3000);
+        }
+        
+        // Check assessment status
+        async function checkAssessmentStatus() {
+            try {
+                const response = await fetch(`/mk/api/expert/assessment-status/${sessionId}`, {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to check assessment status');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.is_ready) {
+                    // Assessment is ready, redirect to results
+                    clearInterval(checkInterval);
+                    updateStatus('Assessment ready! Redirecting to results...');
+                    
+                    setTimeout(() => {
+                        window.location.href = `/mk/expert/results/${sessionId}`;
+                    }, 1000);
+                } else {
+                    // Still generating
+                    updateStatus('Assessment is being generated<span class="dots"></span>');
+                }
+                
+            } catch (error) {
+                console.error('Error checking assessment status:', error);
+                retryCount++;
+                
+                if (retryCount >= maxRetries) {
+                    clearInterval(checkInterval);
+                    showError('Failed to check assessment status after multiple attempts. Please try refreshing the page.');
+                } else {
+                    updateStatus(`Error checking status (attempt ${retryCount}/${maxRetries})<span class="dots"></span>`);
+                }
+            }
+        }
+        
+        // Update status message
+        function updateStatus(message) {
+            document.getElementById('statusMessage').innerHTML = message;
+            hideError();
+        }
+        
+        // Show error message
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+            clearInterval(checkInterval);
+        }
+        
+        // Hide error message
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+        
+        // Retry checking
+        function retryCheck() {
+            retryCount = 0;
+            hideError();
+            startCheckingAssessment();
+        }
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            if (checkInterval) {
+                clearInterval(checkInterval);
+            }
+        });
+    </script>
+</body>
+</html>

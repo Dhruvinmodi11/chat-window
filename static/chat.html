@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Therapy Interview Session</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f9f1b5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        .chat-header {
+            background: #f1b55d;
+            color: white;
+            padding: 20px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .session-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .session-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .end-session-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .end-session-btn:hover {
+            background: #c82333;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 30px;
+            background: #f9f1b5;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .user-message .message-header {
+            justify-content: flex-end;
+        }
+
+        .ai-message .message-header {
+            justify-content: flex-start;
+        }
+
+        .sender-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .message-content-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .user-message .message-content-wrapper {
+            justify-content: flex-end;
+        }
+
+        .ai-message .message-content-wrapper {
+            justify-content: flex-start;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 20px 20px 20px 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #5e4f94;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0s;
+        }
+
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background: #667eea;
+            color: white;
+        }
+
+        .ai-avatar {
+            background: #5e4f94;
+            color: white;
+            font-weight: bold;
+        }
+
+        .message-content {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            max-width: 85%;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: white;
+            color: black;
+            border-radius: 20px 20px 5px 20px;
+            max-width: 85%;
+        }
+
+        .ai-message .message-content {
+            background: white;
+            color: black;
+            border-radius: 20px 20px 20px 5px;
+            max-width: 85%;
+        }
+
+        .user-message {
+            align-items: flex-end;
+        }
+
+        .ai-message {
+            align-items: flex-start;
+        }
+
+        .chat-input {
+            background: white;
+            padding: 20px 30px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .message-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .send-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .popup {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .popup h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .popup h3 {
+            color: #555;
+            margin: 20px 0 10px 0;
+            font-size: 18px;
+        }
+
+        .popup p, .popup li {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .popup ul {
+            margin-left: 20px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            margin-top: 3px;
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        /* Connection Error Banner */
+        .connection-error-banner {
+            background: #ff4444;
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            position: sticky;
+            bottom: 0;
+            z-index: 1000;
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+        }
+
+        .connection-error-banner.hidden {
+            display: none;
+        }
+
+        .banner-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .banner-icon {
+            font-size: 18px;
+        }
+
+        .banner-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .banner-link {
+            color: white;
+            text-decoration: underline;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .banner-link:hover {
+            color: #ffcccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="header-content">
+                <div class="session-title">Therapy Interview Session</div>
+                <div class="session-info">
+                    <div class="timer" id="timer">35:00</div>
+                    <button class="end-session-btn" id="endSessionBtn">End Session</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chatMessages">
+        </div>
+
+        <!-- Connection Error Banner -->
+        <div id="connectionErrorBanner" class="connection-error-banner hidden">
+            <div class="banner-content">
+                <span class="banner-icon">⚠️</span>
+                <span class="banner-text">Your internet goes down, or you are facing some technical issue, please inform us using this form.</span>
+                <a href="https://tally.so/r/w4ZMPd" target="_blank" class="banner-link">Report Issue</a>
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="chat-input">
+            <input type="text" class="message-input" id="messageInput" placeholder="Type your message..." disabled>
+            <button class="send-btn" id="sendBtn" disabled>Send</button>
+        </div>
+    </div>
+
+    <!-- Start Session Popup -->
+    <div class="popup-overlay" id="startSessionPopup">
+        <div class="popup">
+            <h2>Mock Therapy Interview</h2>
+
+            <p>
+                In this round, our AI will act like a client. You will conduct the session as a therapist, responding to the AI’s issues and concerns. Your performance in this mock session will be evaluated and scored solely by our clinical team and psychologists, who will also make the final decision regarding your selection.
+            </p>
+
+            <h3>Session Details:</h3>
+            <ol>
+                <li>Duration: 35 minutes (starts when you begin)</li>
+                <li>Task: Guide the conversation professionally, listen actively, and respond thoughtfully using therapeutic skills.</li>
+            </ol>
+
+            <h3>Guidelines:</h3>
+            <ul>
+                <li>Maintain professionalism and ethical conduct</li>
+                <li>Respond honestly, empathetically, and carefully</li>
+                <li>Do not seek external help or use other resources</li>
+                <li>Stay attentive until the session ends</li>
+            </ul>
+
+            <h3>Technical Requirements:</h3>
+            <ul>
+                <li>Stable internet connection</li>
+                <li>Quiet place without interruptions</li>
+            </ul>
+
+            <h3>Data Usage:</h3>
+            <p>Your responses will be recorded and kept confidential. The recording will be used only for evaluation by our clinical team.</p>
+
+            <h3>Important Notes:</h3>
+            <ul>
+                <li>If your internet goes down, a form will appear on the screen for you to fill out so our team can regenerate the session.</li>
+                <li>If you accidentally refresh the page, your session will be restored automatically with all messages and remaining time preserved.</li>
+            </ul>
+
+            <div class="checkbox-container">
+                <input type="checkbox" id="agreeTerms" required>
+                <label for="agreeTerms">I have read and agree to the above terms</label>
+            </div>
+
+            <div class="popup-buttons">
+                <button class="btn btn-primary" id="startSessionBtn" disabled>Start Session</button>
+                <button class="btn btn-secondary" id="cancelSessionBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Restored Popup -->
+    <div class="popup-overlay hidden" id="sessionRestoredPopup">
+        <div class="popup">
+            <h2>Session Restored</h2>
+            <p id="restoredSessionInfo">Your session has been restored successfully.</p>
+            <p>Please be careful not to refresh the page again, as it may end your session. We recommend keeping this tab open until the session is complete.</p>
+            <p>Click "Continue Session" to proceed with your interview.</p>
+            
+            <div class="popup-buttons">
+                <button class="btn btn-primary" id="continueSessionBtn">Continue Session</button>
+                <button class="btn btn-secondary" id="endRestoredSessionBtn">End Session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Session Popup -->
+    <div class="popup-overlay hidden" id="endSessionPopup">
+        <div class="popup">
+            <h2>Session Completed</h2>
+            <p>Thank you for completing the mock therapy interview session. Your responses have been recorded and will be evaluated as part of the assessment process.</p>
+            
+            <div class="popup-buttons">
+                <button class="btn btn-primary" id="closeSessionBtn">Close Session</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sessionId = null;
+        let sessionData = null;
+        let timerInterval = null;
+        let timeRemaining = 35 * 60; // 35 minutes in seconds
+        let sessionStarted = false;
+        let sessionEnded = false;
+        let backupInterval = null; // For periodic backup
+        let lastBackupMessageCount = 0; // Track if we have new messages to backup
+        let sessionStartTime = null; // Track when session started for duration calculation
+
+        // ============================================================
+        // LOCAL STORAGE HELPERS
+        // ============================================================
+        
+        const mkKey = (sessionId, name) => `mk:chat:${sessionId}:${name}`;
+
+        function saveJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                console.warn('Failed to save to localStorage:', e);
+            }
+        }
+
+        function loadJSON(key, fallback) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : fallback;
+            } catch (e) {
+                console.warn('Failed to load from localStorage:', e);
+                return fallback;
+            }
+        }
+
+        function removeStorageKey(key) {
+            try {
+                localStorage.removeItem(key);
+            } catch (e) {
+                console.warn('Failed to remove from localStorage:', e);
+            }
+        }
+
+        // Save message to localStorage
+        function appendMessageToStorage(sessionId, msg) {
+            const key = mkKey(sessionId, 'messages');
+            const arr = loadJSON(key, []);
+            arr.push(msg);
+            // Cap at 1000 messages to avoid quota issues
+            if (arr.length > 1000) arr.shift();
+            saveJSON(key, arr);
+        }
+
+        // Get all messages from storage
+        function getMessagesFromStorage(sessionId) {
+            return loadJSON(mkKey(sessionId, 'messages'), []);
+        }
+
+        // Set timer start in storage
+        function setTimerStartInStorage(sessionId, durationSeconds) {
+            const key = mkKey(sessionId, 'timer');
+            const expectedEndAt = Date.now() + durationSeconds * 1000;
+            saveJSON(key, { 
+                expectedEndAt, 
+                triggeredFlags: {},
+                startedAt: Date.now()
+            });
+        }
+
+        // Get remaining seconds from storage
+        function getRemainingSecondsFromStorage(sessionId) {
+            const timerData = loadJSON(mkKey(sessionId, 'timer'), null);
+            if (!timerData || !timerData.expectedEndAt) return null;
+            return Math.max(0, Math.ceil((timerData.expectedEndAt - Date.now()) / 1000));
+        }
+
+        // Check if trigger already fired
+        function hasTriggerFired(sessionId, triggerType) {
+            const key = mkKey(sessionId, 'timer');
+            const timerData = loadJSON(key, { triggeredFlags: {} });
+            return timerData.triggeredFlags[triggerType] === true;
+        }
+
+        // Mark trigger as fired
+        function markTriggerFired(sessionId, triggerType) {
+            const key = mkKey(sessionId, 'timer');
+            const timerData = loadJSON(key, { triggeredFlags: {} });
+            if (!timerData.triggeredFlags) timerData.triggeredFlags = {};
+            timerData.triggeredFlags[triggerType] = true;
+            saveJSON(key, timerData);
+        }
+
+        // Save session meta (persona name, etc.)
+        function saveSessionMeta(sessionId, meta) {
+            saveJSON(mkKey(sessionId, 'meta'), meta);
+        }
+
+        // Get session meta
+        function getSessionMeta(sessionId) {
+            return loadJSON(mkKey(sessionId, 'meta'), {});
+        }
+
+        // Clear all session storage
+        function clearSessionStorage(sessionId) {
+            removeStorageKey(mkKey(sessionId, 'messages'));
+            removeStorageKey(mkKey(sessionId, 'timer'));
+            removeStorageKey(mkKey(sessionId, 'meta'));
+            removeStorageKey(mkKey(sessionId, 'sessionStartTime')); // Clear session start time
+            // Clear session cookie
+            document.cookie = `mk_session=; Max-Age=0; path=/; SameSite=Lax`;
+            console.log('Session storage cleared for:', sessionId);
+        }
+
+        // ============================================================
+        // PERIODIC BACKUP SYSTEM
+        // ============================================================
+
+        // Start periodic backup (every 15 minutes)
+        function startPeriodicBackup() {
+            // Clear any existing backup interval
+            if (backupInterval) {
+                clearInterval(backupInterval);
+            }
+            
+            // Start backup interval (3 minutes = 180,000 ms) - for testing
+            backupInterval = setInterval(() => {
+                performBackup();
+            }, 3 * 60 * 1000);
+            
+            console.log('Periodic backup started (every 3 minutes) - for testing');
+        }
+
+        // Stop periodic backup
+        function stopPeriodicBackup() {
+            if (backupInterval) {
+                clearInterval(backupInterval);
+                backupInterval = null;
+                console.log('Periodic backup stopped');
+            }
+        }
+
+        // Perform backup to database
+        async function performBackup() {
+            try {
+                // Only backup if session is active and we have messages
+                if (!sessionStarted || sessionEnded || !sessionId) {
+                    console.log('Skipping backup - session not active');
+                    return;
+                }
+
+                const storedMessages = getMessagesFromStorage(sessionId);
+                const currentMessageCount = storedMessages.length;
+
+                // Only backup if we have new messages since last backup
+                if (currentMessageCount <= lastBackupMessageCount) {
+                    console.log('Skipping backup - no new messages');
+                    return;
+                }
+
+                console.log(`Performing backup: ${currentMessageCount} messages (${currentMessageCount - lastBackupMessageCount} new)`);
+
+                // Prepare backup data
+                const backupData = {
+                    session_id: sessionId,
+                    transcript: storedMessages,
+                    message_count: currentMessageCount,
+                    backup_timestamp: new Date().toISOString()
+                };
+                
+                // Debug logging
+                console.log('[BACKUP_DEBUG] Sending backup data:', {
+                    session_id: backupData.session_id,
+                    message_count: backupData.message_count,
+                    backup_timestamp: backupData.backup_timestamp,
+                    transcript_type: typeof backupData.transcript,
+                    transcript_length: backupData.transcript.length,
+                    first_message: backupData.transcript[0]
+                });
+
+                // Send backup to backend
+                const response = await fetch('/mk/api/public/backup-session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(backupData)
+                });
+
+                if (response.ok) {
+                    lastBackupMessageCount = currentMessageCount;
+                    console.log('Backup successful:', currentMessageCount, 'messages saved');
+                } else {
+                    console.warn('Backup failed:', response.status, response.statusText);
+                }
+
+            } catch (error) {
+                console.warn('Backup error (will retry on next interval):', error);
+                // Don't throw error - backup failure shouldn't disrupt the session
+            }
+        }
+
+        // Force immediate backup (for testing or manual backup)
+        async function forceBackup() {
+            console.log('Forcing immediate backup...');
+            await performBackup();
+        }
+
+        // ============================================================
+        // CHAT INITIALIZATION
+        // ============================================================
+
+        // Initialize chat
+        async function initChat() {
+            try {
+                // Hide connection error banner initially
+                hideConnectionErrorBanner();
+                
+                // Get session ID from URL
+                const pathParts = window.location.pathname.split('/');
+                sessionId = pathParts[pathParts.length - 1];
+                
+                if (!sessionId) {
+                    showError('Invalid session ID');
+                    return;
+                }
+
+                // Set session cookie (lightweight, just for session ID)
+                document.cookie = `mk_session=${sessionId}; Max-Age=7200; path=/; SameSite=Lax`;
+
+                // Check if we have a restored session in progress
+                const restoredTimeRemaining = getRemainingSecondsFromStorage(sessionId);
+                if (restoredTimeRemaining !== null && restoredTimeRemaining > 0) {
+                    console.log('Restoring session from localStorage, time remaining:', restoredTimeRemaining);
+                    await restoreSession(restoredTimeRemaining);
+                    return;
+                }
+
+                // Load session data (fresh start)
+                await loadSessionData();
+                
+                // Setup event listeners
+                setupEventListeners();
+                
+            } catch (error) {
+                console.error('Error initializing chat:', error);
+                showError('Failed to load session');
+            }
+        }
+
+        // Restore session from localStorage after refresh
+        async function restoreSession(restoredTimeRemaining) {
+            try {
+                // Load session data to check status
+                const response = await fetch(`/mk/api/public/session/${sessionId}`);
+                if (!response.ok) {
+                    throw new Error('Session not found');
+                }
+
+                const data = await response.json();
+                sessionData = data.session;
+                
+                // Check if session is completed in backend
+                if (sessionData.status === 'completed') {
+                    clearSessionStorage(sessionId);
+                    showEndSessionPopup();
+                    return;
+                }
+
+                // Restore session state
+                sessionStarted = true;
+                sessionStartTime = new Date(); // Initialize session start time
+                
+                // Try to restore session start time from localStorage
+                const savedStartTime = localStorage.getItem(mkKey(sessionId, 'sessionStartTime'));
+                if (savedStartTime) {
+                    try {
+                        sessionStartTime = new Date(JSON.parse(savedStartTime));
+                    } catch (e) {
+                        console.warn('Failed to parse saved session start time:', e);
+                        sessionStartTime = new Date();
+                    }
+                }
+                
+                timeRemaining = restoredTimeRemaining;
+
+                // Restore persona name
+                const meta = getSessionMeta(sessionId);
+                if (meta.personaName) {
+                    window.currentPersonaName = meta.personaName;
+                } else {
+                    // If persona name not in storage, load it from backend
+                    try {
+                        const response = await fetch(`/mk/api/public/session-persona/${sessionId}`);
+                        if (response.ok) {
+                            const data = await response.json();
+                            const persona = data.persona;
+                            window.currentPersonaName = persona.persona_name;
+                            // Save persona name to storage for future restores
+                            saveSessionMeta(sessionId, { personaName: persona.persona_name });
+                        }
+                    } catch (error) {
+                        console.warn('Failed to load persona name during restoration:', error);
+                    }
+                }
+
+                // Restore messages from storage
+                const storedMessages = getMessagesFromStorage(sessionId);
+                if (storedMessages.length > 0) {
+                    window.chatHistory = storedMessages;
+                    // Render all messages
+                    storedMessages.forEach(msg => {
+                        if (msg.message_type === 'trigger') {
+                            renderTriggerMessage(msg.content, msg.sender, msg.trigger_type);
+                        } else {
+                            renderMessage(msg.sender, msg.content);
+                        }
+                    });
+                    console.log(`Restored ${storedMessages.length} messages from localStorage`);
+                }
+
+                // Setup event listeners
+                setupEventListeners();
+
+                // Hide the start session popup (it might be showing)
+                hideStartSessionPopup();
+
+                // Enable chat input
+                document.getElementById('messageInput').disabled = false;
+                document.getElementById('sendBtn').disabled = false;
+
+                // Start timer with restored time
+                startTimer();
+
+                // Start periodic backup system for restored session
+                startPeriodicBackup();
+
+                // Show session restored popup with current status
+                showSessionRestoredPopup(restoredTimeRemaining, storedMessages.length);
+
+                console.log('Session restored successfully');
+                
+            } catch (error) {
+                console.error('Error restoring session:', error);
+                // If restoration fails, clear storage and start fresh
+                clearSessionStorage(sessionId);
+                await loadSessionData();
+                setupEventListeners();
+            }
+        }
+
+        // Load session data
+        async function loadSessionData() {
+            try {
+                const response = await fetch(`/mk/api/public/session/${sessionId}`);
+                if (!response.ok) {
+                    throw new Error('Session not found');
+                }
+
+                const data = await response.json();
+                sessionData = data.session;
+                
+                // Check if session is already completed
+                if (sessionData.status === 'completed') {
+                    showEndSessionPopup();
+                    return;
+                }
+
+                // Show start session popup
+                showStartSessionPopup();
+                
+            } catch (error) {
+                console.error('Error loading session:', error);
+                showError('Failed to load session data');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Start session popup
+            document.getElementById('agreeTerms').addEventListener('change', function() {
+                document.getElementById('startSessionBtn').disabled = !this.checked;
+            });
+
+            document.getElementById('startSessionBtn').addEventListener('click', startSession);
+            document.getElementById('cancelSessionBtn').addEventListener('click', cancelSession);
+
+            // Session restored popup
+            document.getElementById('continueSessionBtn').addEventListener('click', continueRestoredSession);
+            document.getElementById('endRestoredSessionBtn').addEventListener('click', endSession);
+
+            // End session popup
+            document.getElementById('closeSessionBtn').addEventListener('click', closeSession);
+
+            // Chat input
+            document.getElementById('sendBtn').addEventListener('click', sendMessage);
+            document.getElementById('messageInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // End session button
+            document.getElementById('endSessionBtn').addEventListener('click', endSession);
+        }
+
+        // Show start session popup
+        function showStartSessionPopup() {
+            document.getElementById('startSessionPopup').classList.remove('hidden');
+        }
+
+        // Hide start session popup
+        function hideStartSessionPopup() {
+            document.getElementById('startSessionPopup').classList.add('hidden');
+        }
+
+        // Show session restored popup
+        function showSessionRestoredPopup(timeRemaining, messageCount) {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('restoredSessionInfo').textContent = 
+                `Your session has been restored successfully. You have ${timeString} remaining and ${messageCount} messages in your conversation.`;
+            
+            document.getElementById('sessionRestoredPopup').classList.remove('hidden');
+        }
+
+        // Hide session restored popup
+        function hideSessionRestoredPopup() {
+            document.getElementById('sessionRestoredPopup').classList.add('hidden');
+        }
+
+        // Continue restored session
+        function continueRestoredSession() {
+            hideSessionRestoredPopup();
+            // Session is already active, just hide the popup
+        }
+
+        // Show end session popup
+        function showEndSessionPopup() {
+            document.getElementById('endSessionPopup').classList.remove('hidden');
+        }
+
+        // Hide end session popup
+        function hideEndSessionPopup() {
+            document.getElementById('endSessionPopup').classList.add('hidden');
+        }
+
+        // Start session
+        async function startSession() {
+            try {
+                sessionStarted = true;
+                sessionStartTime = new Date(); // Initialize session start time
+                
+                // Save session start time to localStorage
+                saveJSON(mkKey(sessionId, 'sessionStartTime'), sessionStartTime);
+                
+                hideStartSessionPopup();
+                
+                // Initialize timer in storage (35 minutes)
+                setTimerStartInStorage(sessionId, 35 * 60);
+                
+                // Use public endpoint for session timer
+                const endpoint = `/mk/api/public/start-session-timer/${sessionId}`;
+                
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                // Call API to start session timer
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: headers
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to start session timer');
+                }
+                
+                // Enable chat input
+                document.getElementById('messageInput').disabled = false;
+                document.getElementById('sendBtn').disabled = false;
+                
+                // Start timer
+                startTimer();
+                
+                // Start periodic backup system
+                startPeriodicBackup();
+                
+                // Load persona and start conversation
+                await loadPersonaAndStartConversation();
+                
+            } catch (error) {
+                console.error('Error starting session:', error);
+                showError('Failed to start session');
+            }
+        }
+
+        // Cancel session
+        function cancelSession() {
+            window.close();
+        }
+
+        // Load persona and start conversation
+        async function loadPersonaAndStartConversation() {
+            try {
+                const response = await fetch(`/mk/api/public/session-persona/${sessionId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load persona');
+                }
+
+                const data = await response.json();
+                const persona = data.persona;
+                
+                // Store persona name for avatar display
+                window.currentPersonaName = persona.persona_name;
+                
+                // Save persona name to storage
+                saveSessionMeta(sessionId, { personaName: persona.persona_name });
+                
+                // Add initial greeting message
+                addMessage('ai', `Hello! I'm ${persona.persona_name}. Thank you for taking the time to meet with me today. I'm looking forward to our conversation.`);
+                
+            } catch (error) {
+                console.error('Error loading persona:', error);
+                showError('Failed to load persona');
+            }
+        }
+
+        // Start timer
+        function startTimer() {
+            // Clear any existing timer first
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimer();
+                
+                // Check for exact trigger points
+                checkTriggerPoints();
+                
+                if (timeRemaining <= 0) {
+                    endSession();
+                }
+            }, 1000);
+        }
+
+        // Stop timer
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Stop backup system
+        function stopBackupSystem() {
+            stopPeriodicBackup();
+        }
+
+        // Debug timer (for troubleshooting)
+        function debugTimer() {
+            console.log('Timer Debug Info:');
+            console.log('- Timer Interval ID:', timerInterval);
+            console.log('- Time Remaining:', timeRemaining, 'seconds');
+            console.log('- Minutes Remaining:', Math.floor(timeRemaining / 60));
+            console.log('- Session Started:', sessionStarted);
+            console.log('- Session Ended:', sessionEnded);
+        }
+
+        // Update timer display
+        function updateTimer() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Check for trigger points (when crossing thresholds)
+        function checkTriggerPoints() {
+            const minutes = Math.floor(timeRemaining / 60);
+            
+            // Check if we've crossed trigger thresholds
+            if (minutes <= 10 && !hasTriggerFired(sessionId, '10_minutes')) {
+                sendTriggerMessage('10_minutes', 10);
+            } else if (minutes <= 5 && !hasTriggerFired(sessionId, '5_minutes')) {
+                sendTriggerMessage('5_minutes', 5);
+            } else if (minutes <= 3 && !hasTriggerFired(sessionId, '3_minutes')) {
+                sendTriggerMessage('3_minutes', 3);
+            }
+        }
+
+        // Send trigger message request to backend
+        async function sendTriggerMessage(triggerType, minutesRemaining) {
+            try {
+                console.log(`Triggering ${triggerType} at ${minutesRemaining} minutes remaining`);
+                
+                // Mark trigger as fired immediately to prevent duplicates
+                markTriggerFired(sessionId, triggerType);
+                
+                // Use public endpoint for trigger messages
+                const endpoint = '/mk/api/public/trigger-message';
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        trigger_type: triggerType,
+                        minutes_remaining: minutesRemaining
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Add the trigger message to the chat with metadata
+                    addTriggerMessageToChat(data.trigger_message, triggerType, data.trigger_label);
+                    console.log('Trigger message sent successfully:', data.trigger_message);
+                } else {
+                    console.error('Failed to generate trigger message:', data.message);
+                }
+                
+            } catch (error) {
+                console.error('Error sending trigger message:', error);
+                // Don't show error to user for trigger messages to avoid disrupting the session
+            }
+        }
+
+        // Add trigger message to chat display
+        function addTriggerMessageToChat(message, triggerType, triggerLabel) {
+            // Render the trigger message
+            renderTriggerMessage(message, 'ai', triggerType);
+            
+            // Store message in chat history for transcript with trigger metadata
+            const msgData = {
+                sender: 'ai',  // Trigger messages are from the persona, stored as 'ai' for proper transcript labeling
+                content: message,
+                timestamp: new Date().toISOString(),
+                message_type: 'trigger',
+                trigger_type: triggerType,
+                trigger_label: triggerLabel
+            };
+            
+            if (!window.chatHistory) {
+                window.chatHistory = [];
+            }
+            window.chatHistory.push(msgData);
+            
+            // Save to localStorage
+            appendMessageToStorage(sessionId, msgData);
+        }
+
+        // Render trigger message (for restoration and new messages)
+        function renderTriggerMessage(message, sender, triggerType) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+            
+            // Create message header with name
+            const messageHeader = document.createElement('div');
+            messageHeader.className = 'message-header';
+            
+            const senderName = document.createElement('div');
+            senderName.className = 'sender-name';
+            // Use the actual persona name from the session
+            const personaName = window.currentPersonaName;
+            senderName.textContent = personaName ? `user(${personaName})` : 'user(AI)';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar ai-avatar';
+            // Use the actual persona's first letter
+            avatar.textContent = personaName ? personaName.charAt(0).toUpperCase() : 'C';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = message;
+            
+            // Add sender name to header
+            messageHeader.appendChild(senderName);
+            
+            const contentWrapper = document.createElement('div');
+            contentWrapper.className = 'message-content-wrapper';
+            
+            // For AI messages (client), put avatar on the left, content on the right
+            contentWrapper.appendChild(avatar);
+            contentWrapper.appendChild(messageContent);
+            
+            messageDiv.appendChild(messageHeader);
+            messageDiv.appendChild(contentWrapper);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message || sessionEnded) return;
+            
+            // Add user message to chat
+            addMessage('user', message);
+            input.value = '';
+            
+            // Disable input while processing
+            document.getElementById('messageInput').disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                // Send message to API
+                const response = await fetch('/mk/api/public/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        message: message,
+                        minutes_remaining: Math.floor(timeRemaining / 60)
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to send message');
+                }
+
+                const data = await response.json();
+                
+                // Hide typing indicator
+                hideTypingIndicator();
+                
+                // Add AI response to chat
+                if (data.response) {
+                    addMessage('ai', data.response);
+                }
+                
+                // Hide connection error banner on successful message send
+                hideConnectionErrorBanner();
+                
+            } catch (error) {
+                console.error('Error sending message:', error);
+                hideTypingIndicator();
+                // Show connection error banner instead of error message
+                showConnectionErrorBanner();
+            } finally {
+                // Re-enable input
+                document.getElementById('messageInput').disabled = false;
+                document.getElementById('sendBtn').disabled = false;
+                document.getElementById('messageInput').focus();
+            }
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar ai-avatar';
+            const personaName = window.currentPersonaName;
+            avatar.textContent = personaName ? personaName.charAt(0).toUpperCase() : '?';
+            
+            const typingDots = document.createElement('div');
+            typingDots.className = 'typing-dots';
+            typingDots.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(typingDots);
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // Show connection error banner
+        function showConnectionErrorBanner() {
+            const banner = document.getElementById('connectionErrorBanner');
+            if (banner) {
+                banner.classList.remove('hidden');
+            }
+        }
+
+        // Hide connection error banner
+        function hideConnectionErrorBanner() {
+            const banner = document.getElementById('connectionErrorBanner');
+            if (banner) {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // Add message to chat
+        function addMessage(sender, content) {
+            // Render the message
+            renderMessage(sender, content);
+            
+            // Store message in chat history for transcript
+            const msgData = {
+                sender: sender,
+                content: content,
+                timestamp: new Date().toISOString(),
+                message_type: 'regular'
+            };
+            
+            if (!window.chatHistory) {
+                window.chatHistory = [];
+            }
+            window.chatHistory.push(msgData);
+            
+            // Save to localStorage
+            appendMessageToStorage(sessionId, msgData);
+        }
+
+        // Render message (for restoration and new messages)
+        function renderMessage(sender, content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            // Create message header with name
+            const messageHeader = document.createElement('div');
+            messageHeader.className = 'message-header';
+            
+            const senderName = document.createElement('div');
+            senderName.className = 'sender-name';
+            if (sender === 'user') {
+                senderName.textContent = 'Expert';
+            } else {
+                const personaName = window.currentPersonaName;
+                senderName.textContent = personaName ? `user(${personaName})` : 'user(AI)';
+            }
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${sender}-avatar`;
+            if (sender === 'user') {
+                avatar.textContent = 'E';
+            } else {
+                // Get persona name from the stored persona
+                const personaName = window.currentPersonaName;
+                avatar.textContent = personaName ? personaName.charAt(0).toUpperCase() : '?';
+            }
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = content;
+            
+            // Add sender name to header
+            messageHeader.appendChild(senderName);
+            
+            const contentWrapper = document.createElement('div');
+            contentWrapper.className = 'message-content-wrapper';
+            
+            // For user messages (therapist), put avatar on the right
+            // For AI messages (persona), put avatar on the left
+            if (sender === 'user') {
+                contentWrapper.appendChild(messageContent);
+                contentWrapper.appendChild(avatar);
+            } else {
+                contentWrapper.appendChild(avatar);
+                contentWrapper.appendChild(messageContent);
+            }
+            
+            messageDiv.appendChild(messageHeader);
+            messageDiv.appendChild(contentWrapper);
+            messagesContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // End session
+        async function endSession() {
+            if (sessionEnded) return;
+            
+            sessionEnded = true;
+            stopTimer();
+            stopBackupSystem();
+            
+            // Disable input
+            document.getElementById('messageInput').disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            document.getElementById('endSessionBtn').disabled = true;
+            
+            // Show end session popup immediately
+            showEndSessionPopup();
+            
+            // Handle backend call asynchronously (don't wait for it)
+            endSessionAsync();
+            
+            // Clear session storage after ending
+            clearSessionStorage(sessionId);
+            
+            // Redirect to thank you page after a short delay
+            setTimeout(() => {
+                window.location.href = '/mk/thank-you';
+            }, 2000); // 2 second delay to show the popup
+        }
+        
+        // Handle backend session ending asynchronously
+        async function endSessionAsync() {
+            try {
+                // Use public endpoint for ending session
+                const endpoint = '/mk/api/public/end-session';
+                
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                // Calculate actual session duration
+                const actualDurationMinutes = sessionStartTime ? 
+                    Math.floor((new Date() - sessionStartTime) / (1000 * 60)) : 0;
+                
+                console.log('Actual session duration:', actualDurationMinutes, 'minutes');
+                
+                // Call backend to end session
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        transcript: window.chatHistory || [],
+                        duration_minutes: actualDurationMinutes
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to end session');
+                }
+                
+                console.log('Session ended successfully');
+            } catch (error) {
+                console.error('Error ending session:', error);
+                // Optionally show an error message to user if needed
+            }
+        }
+
+        // Close session
+        function closeSession() {
+            // Clear session storage
+            clearSessionStorage(sessionId);
+            
+            // Hide the popup
+            document.getElementById('endSessionPopup').classList.add('hidden');
+            
+            // Redirect to thank you page after a short delay
+            setTimeout(() => {
+                window.location.href = '/mk/thank-you';
+            }, 2000);
+        }
+
+        // Show error message
+        function showError(message) {
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Initialize when page loads
+        window.onload = initChat;
+    </script>
+</body>
+</html>

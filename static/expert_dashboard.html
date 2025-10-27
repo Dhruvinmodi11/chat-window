@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expert Dashboard - Upskilling Sessions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info span {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .role-badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .sessions-table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .sessions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sessions-table th {
+            background: #28a745;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .sessions-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+
+        .sessions-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .session-id {
+            font-family: monospace;
+            font-size: 12px;
+            color: #6c757d;
+            word-break: break-all;
+        }
+
+        .category-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .category {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 2px;
+        }
+
+        .subcategory {
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .status-completed {
+            background: #28a745;
+        }
+
+        .status-active {
+            background: #007bff;
+        }
+
+        .actions-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 11px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-transcript {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-persona {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-assessment {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .btn-small:hover {
+            opacity: 0.8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Content Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .popup {
+            background: white;
+            border-radius: 16px;
+            padding: 0;
+            max-width: 85%;
+            max-height: 85%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+
+        .large-popup {
+            width: 90%;
+            height: 90%;
+            max-width: 95%;
+            max-height: 95%;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #e1e5e9;
+            background: #f8f9fa;
+        }
+
+        .popup-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .popup-content {
+            padding: 20px;
+            overflow-y: auto;
+            height: calc(100% - 80px);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .popup-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .popup-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .popup-content::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .popup-content::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Transcript styles */
+        .transcript-messages {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .transcript-message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+
+        .therapist-message {
+            background-color: #e3f2fd;
+            margin-left: auto;
+            border-left: 4px solid #2196f3;
+        }
+
+        .client-message {
+            background-color: #f3e5f5;
+            margin-right: auto;
+            border-left: 4px solid #9c27b0;
+        }
+
+        .message-sender {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .message-text {
+            color: #2c3e50;
+            line-height: 1.6;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+
+        .no-messages {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        /* Persona styles */
+        .persona-info {
+            background: white;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .persona-section {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .persona-section h3 {
+            margin: 0 0 16px 0;
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+            border-bottom: 3px solid #28a745;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .persona-content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.7;
+            color: #555;
+            font-size: 15px;
+        }
+
+        /* Assessment styles */
+        .assessment-info {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .assessment-section {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .assessment-section h3 {
+            margin: 0 0 16px 0;
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+            border-bottom: 3px solid #6f42c1;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .assessment-content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.7;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .assessment-score-display {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 16px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+        }
+
+        .score-excellent {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-color: #28a745;
+        }
+
+        .score-good {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border-color: #ffc107;
+        }
+
+        .score-poor {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-color: #dc3545;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ADD: Assessment display styles for numbered sections */
+        .assessment-section-numbered {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #007bff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-number {
+            background: #007bff;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .ratings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .rating-item {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            text-align: center;
+        }
+
+        .rating-label {
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .rating-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .rating-high {
+            border-left-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .rating-medium {
+            border-left-color: #ffc107;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        }
+
+        .rating-low {
+            border-left-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+
+        .category-scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .category-score-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .category-score-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .category-score-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .category-score-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .score-fill-excellent {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+
+        .score-fill-good {
+            background: linear-gradient(90deg, #ffc107, #fd7e14);
+        }
+
+        .score-fill-poor {
+            background: linear-gradient(90deg, #dc3545, #e83e8c);
+        }
+
+        .summary-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+
+        .explanations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .explanation-item {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .explanation-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .explanation-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .feedback-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🎯 Expert Upskilling Dashboard</h1>
+            <div class="header-actions">
+                <div class="user-info">
+                    <span class="role-badge" id="userRole">expert</span>
+                </div>
+                <button onclick="manualRefresh()" class="btn btn-info">🔄 Refresh Now</button>
+                <a href="/mk/expert/create-session" class="btn btn-primary">Create Mock Session</a>
+                <button onclick="logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="navigation">
+            <a href="/mk/expert/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+
+        <div class="card">
+            <h2>My Upskilling Sessions</h2>
+            <div class="sessions-table-container">
+                <table class="sessions-table">
+                    <thead>
+                        <tr>
+                            <th>Session ID</th>
+                            <th>Category</th>
+                            <th>Subcategory</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionsList">
+                        <tr>
+                            <td colspan="6" class="loading">
+                                <div class="spinner"></div>
+                                <div>Loading sessions...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="messageArea"></div>
+    </div>
+
+    <!-- Content Popup -->
+    <div class="popup-overlay hidden" id="contentPopup">
+        <div class="popup large-popup">
+            <div class="popup-header">
+                <h2 id="popupTitle">Content</h2>
+                <button class="close-btn" onclick="closeContentPopup()">&times;</button>
+            </div>
+            <div class="popup-content" id="popupContent">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Load simplified authentication system -->
+    <script src="/mk/static/js/simple-auth.js"></script>
+    <!-- Load common utilities -->
+    <script src="/mk/static/js/common-utils.js"></script>
+    
+    <script>
+        let currentUser = null;
+        let sessions = [];
+
+        // Initialize page
+        async function initPage() {
+            try {
+                // Load user info
+                await loadUserInfo();
+                
+                // Load sessions
+                await loadSessions();
+                
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                showError('Failed to load page');
+            }
+        }
+
+        // Manual refresh
+        async function manualRefresh() {
+            console.log('Manual refresh triggered');
+            const refreshBtn = event.target;
+            const originalText = refreshBtn.textContent;
+            
+            // Show loading state
+            refreshBtn.textContent = '🔄 Refreshing...';
+            refreshBtn.disabled = true;
+            
+            try {
+                await loadSessions();
+                showSuccess('Data refreshed successfully!');
+            } catch (error) {
+                showError('Failed to refresh data');
+            } finally {
+                // Restore button state
+                refreshBtn.textContent = originalText;
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Load user info
+        async function loadUserInfo() {
+            try {
+                // Check authentication using new system
+                window.simpleAuth.checkAuth();
+
+                const response = await fetch('/mk/api/auth/me', {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Authentication failed');
+                }
+
+                const userData = await response.json();
+                currentUser = userData;
+                
+                document.getElementById('userRole').textContent = userData.role;
+                
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                window.simpleAuth.logout();
+                window.location.href = '/mk/login';
+            }
+        }
+
+        // Load sessions
+        async function loadSessions() {
+            try {
+                const response = await fetch('/mk/api/expert/sessions', {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load sessions');
+                }
+
+                const data = await response.json();
+                sessions = data.sessions || [];
+                renderSessions();
+                
+            } catch (error) {
+                console.error('Error loading sessions:', error);
+                showError('Failed to load sessions: ' + error.message);
+            }
+        }
+
+        // Render sessions
+        function renderSessions() {
+            const sessionsList = document.getElementById('sessionsList');
+            
+            if (sessions.length === 0) {
+                sessionsList.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="loading">
+                            <h3>No sessions found</h3>
+                            <p>Create your first upskilling session to get started.</p>
+                            <a href="/mk/expert/create-session" class="btn btn-primary" style="margin-top: 20px;">Create Session</a>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            sessionsList.innerHTML = sessions.map(session => {
+                return `
+                    <tr>
+                        <td>
+                            <div class="session-id">${session.id}</div>
+                        </td>
+                        <td>
+                            <div class="category-info">
+                                <div class="category">${session.category || 'Unknown'}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="subcategory">${session.subcategory || 'Unknown'}</div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-${session.status}">${session.status.toUpperCase()}</span>
+                        </td>
+                        <td>
+                            <div class="duration">${session.duration_minutes ? `${session.duration_minutes} min` : 'N/A'}</div>
+                        </td>
+                        <td>
+                            <div class="actions-cell">
+                                <button class="btn-small btn-transcript" onclick="showTranscriptPopup('${session.id}')">Transcript</button>
+                                <button class="btn-small btn-persona" onclick="showPersonaPopup('${session.id}')">Persona</button>
+                                <button class="btn-small btn-assessment" onclick="showAssessmentPopup('${session.id}')">View Assessment</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Show transcript popup
+        async function showTranscriptPopup(sessionId) {
+            try {
+                const response = await fetch(`/mk/api/expert/session-transcript/${sessionId}`, {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load transcript');
+                }
+
+                const data = await response.json();
+                renderTranscriptPopup(data);
+                
+            } catch (error) {
+                console.error('Error loading transcript:', error);
+                showError('Failed to load transcript: ' + error.message);
+            }
+        }
+
+        function renderTranscriptPopup(data) {
+            document.getElementById('popupTitle').textContent = 'Session Transcript';
+            
+            let content = '<div class="transcript-messages">';
+            
+            if (!data.transcript || data.transcript.length === 0) {
+                content += '<p class="no-messages">No messages found</p>';
+            } else {
+                data.transcript.forEach(msg => {
+                    const senderName = msg.sender;
+                    const messageClass = msg.original_sender === 'user' ? 'therapist-message' : 'client-message';
+                    
+                    content += `
+                        <div class="transcript-message ${messageClass}">
+                            <div class="message-sender">${senderName}</div>
+                            <div class="message-text">${msg.content || ''}</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            content += '</div>';
+            document.getElementById('popupContent').innerHTML = content;
+            document.getElementById('contentPopup').classList.remove('hidden');
+        }
+
+        // Show persona popup
+        async function showPersonaPopup(sessionId) {
+            try {
+                const response = await fetch(`/mk/api/expert/session-persona/${sessionId}`, {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load persona');
+                }
+
+                const data = await response.json();
+                renderPersonaPopup(data);
+                
+            } catch (error) {
+                console.error('Error loading persona:', error);
+                showError('Failed to load persona: ' + error.message);
+            }
+        }
+
+        function renderPersonaPopup(data) {
+            document.getElementById('popupTitle').textContent = 'Session Persona';
+            
+            const persona = data.persona || {};
+            
+            let content = `
+                <div class="persona-info">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Category</div>
+                            <div class="info-value">${persona.category || 'Unknown'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Subcategory</div>
+                            <div class="info-value">${persona.subcategory || 'Unknown'}</div>
+                        </div>
+                    </div>
+                    <div class="persona-section">
+                        <h3>Persona Details</h3>
+                        <div class="persona-content">${persona.content || 'No content available'}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('popupContent').innerHTML = content;
+            document.getElementById('contentPopup').classList.remove('hidden');
+        }
+
+        // Show assessment popup
+        async function showAssessmentPopup(sessionId) {
+            try {
+                const response = await fetch(`/mk/api/expert/session-assessment/${sessionId}`, {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (response.status === 404) {
+                    showMessage('Assessment is still being generated. Please check back in a few minutes.', 'info');
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to load assessment');
+                }
+
+                const data = await response.json();
+                renderAssessmentPopup(data.assessment || data);
+                
+            } catch (error) {
+                console.error('Error loading assessment:', error);
+                showError('Failed to load assessment: ' + error.message);
+            }
+        }
+
+        function renderAssessmentPopup(data) {
+            document.getElementById('popupTitle').textContent = 'Expert Session Assessment';
+            
+            // Extract assessment data from nested structure
+            let overallScore = data.overall_score || 0;
+            let assessmentData = data.assessment_data || {};
+            let categoryScores = assessmentData.category_scores || {};
+            let ratings = assessmentData.ratings || {};
+            let sections = assessmentData.sections || {};
+            
+            // Determine score class and percentage
+            let scoreClass = 'score-poor';
+            let scorePercentage = Math.round((overallScore / 25) * 100);
+            if (overallScore >= 15) scoreClass = 'score-excellent';
+            else if (overallScore >= 10) scoreClass = 'score-good';
+            
+            let content = '';
+            
+            // 1. Overall Score
+            content += `
+                <div class="assessment-section-numbered">
+                    <div class="section-header">
+                        <div class="section-number">1</div>
+                        <div>Overall Score</div>
+                    </div>
+                    <div class="assessment-score-display ${scoreClass}">
+                        <div style="font-size: 36px; margin-bottom: 8px;">${overallScore}/25</div>
+                        <div style="font-size: 18px; opacity: 0.8;">Overall Score (${scorePercentage}%)</div>
+                    </div>
+                </div>
+            `;
+            
+            // 2. Three Ratings
+            if (Object.keys(ratings).length > 0) {
+                content += `
+                    <div class="assessment-section-numbered">
+                        <div class="section-header">
+                            <div class="section-number">2</div>
+                            <div>Three Ratings</div>
+                        </div>
+                        <div class="ratings-grid">
+                `;
+                
+                const ratingLabels = {
+                    'clinical': 'Clinical',
+                    'communication': 'Communication', 
+                    'counselling': 'Counselling'
+                };
+                
+                Object.entries(ratings).forEach(([key, value]) => {
+                    let ratingClass = 'rating-low';
+                    if (value === 'H') ratingClass = 'rating-high';
+                    else if (value === 'M') ratingClass = 'rating-medium';
+                    
+                    content += `
+                        <div class="rating-item ${ratingClass}">
+                            <div class="rating-label">${ratingLabels[key] || key}</div>
+                            <div class="rating-value">${value}</div>
+                        </div>
+                    `;
+                });
+            
+                content += `</div></div>`;
+            }
+            
+            // 3. Category Scores
+            if (Object.keys(categoryScores).length > 0) {
+                content += `
+                    <div class="assessment-section-numbered">
+                        <div class="section-header">
+                            <div class="section-number">3</div>
+                            <div>Category Scores</div>
+                        </div>
+                        <div class="category-scores-grid">
+                `;
+                
+                Object.entries(categoryScores).forEach(([category, score]) => {
+                    let categoryClass = 'category-score-poor';
+                    let fillClass = 'score-fill-poor';
+                    let percentage = Math.round((score / 5) * 100);
+                    
+                    if (score >= 4) {
+                        categoryClass = 'category-score-excellent';
+                        fillClass = 'score-fill-excellent';
+                    } else if (score >= 3) {
+                        categoryClass = 'category-score-good';
+                        fillClass = 'score-fill-good';
+                    }
+                    
+                    content += `
+                        <div class="category-score-card">
+                            <div class="category-title">${category}</div>
+                            <div class="category-score-display">
+                                <div class="category-score-value">${score}/5</div>
+                                <div style="font-size: 14px; color: #6c757d;">(${percentage}%)</div>
+                            </div>
+                            <div class="score-bar">
+                                <div class="score-fill ${fillClass}" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                content += `</div></div>`;
+            }
+            
+            // 4. Overall Summary
+            if (sections.overall_summary) {
+                content += `
+                    <div class="assessment-section-numbered">
+                        <div class="section-header">
+                            <div class="section-number">4</div>
+                            <div>Overall Summary</div>
+                        </div>
+                        <div class="summary-content">${sections.overall_summary}</div>
+                    </div>
+                `;
+            }
+                
+            // 5. Ratings Explanation
+            if (sections.ratings_explanation && Object.keys(sections.ratings_explanation).length > 0) {
+                content += `
+                    <div class="assessment-section-numbered">
+                        <div class="section-header">
+                            <div class="section-number">5</div>
+                            <div>Ratings Explanation</div>
+                        </div>
+                        <div class="explanations-grid">
+                `;
+                
+                Object.entries(sections.ratings_explanation).forEach(([key, explanation]) => {
+                    const label = key.charAt(0).toUpperCase() + key.slice(1);
+                    content += `
+                        <div class="explanation-item">
+                            <div class="explanation-label">${label}</div>
+                            <div class="explanation-text">${explanation}</div>
+                        </div>
+                    `;
+                });
+                
+                content += `</div></div>`;
+            }
+            
+            // 6. Category Score Explanations
+            if (sections.category_explanations && Object.keys(sections.category_explanations).length > 0) {
+                content += `
+                    <div class="assessment-section-numbered">
+                        <div class="section-header">
+                            <div class="section-number">6</div>
+                            <div>Category Score Explanations</div>
+                        </div>
+                        <div class="explanations-grid">
+                `;
+                
+                Object.entries(sections.category_explanations).forEach(([category, explanation]) => {
+                    content += `
+                        <div class="explanation-item">
+                            <div class="explanation-label">${category}</div>
+                            <div class="explanation-text">${explanation}</div>
+                        </div>
+                    `;
+                });
+                
+                content += `</div></div>`;
+            }
+            
+            // 7. Overall Feedback
+            if (sections.overall_feedback) {
+                content += `
+                    <div class="assessment-section-numbered">
+                        <div class="section-header">
+                            <div class="section-number">7</div>
+                            <div>Overall Feedback</div>
+                        </div>
+                        <div class="feedback-content">${sections.overall_feedback}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('popupContent').innerHTML = content;
+            document.getElementById('contentPopup').classList.remove('hidden');
+        }
+
+        // Close content popup
+        function closeContentPopup() {
+            document.getElementById('contentPopup').classList.add('hidden');
+        }
+
+        // Initialize when page loads
+        window.onload = initPage;
+    </script>
+</body>
+</html>

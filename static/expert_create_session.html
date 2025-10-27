@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Mock Session - Expert Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info span {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .role-badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: white;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #28a745;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #28a745;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .session-result {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .session-result h3 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .session-link {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+
+        .persona-preview {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .persona-preview h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .persona-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🎯 Create Mock Session</h1>
+            <div class="header-actions">
+                <div class="user-info">
+                    <span class="role-badge" id="userRole">expert</span>
+                </div>
+                <a href="/mk/expert/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+                <button onclick="logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Create New Mock Session</h2>
+            <p style="color: #666; margin-bottom: 30px;">
+                Select a category and subcategory to create a mock therapy session for upskilling purposes.
+            </p>
+
+            <form id="sessionForm">
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select a category...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subcategory">Subcategory *</label>
+                    <select id="subcategory" name="subcategory" required disabled>
+                        <option value="">Select a subcategory...</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" onclick="generatePersona()" class="btn btn-primary" id="generateBtn">
+                        Generate Persona & Start Session
+                    </button>
+                </div>
+            </form>
+
+            <div id="loadingSection" class="hidden">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div>Generating persona and creating session...</div>
+                </div>
+            </div>
+
+            <div id="resultSection" class="hidden">
+                <div class="session-result">
+                    <h3>✅ Session Created Successfully!</h3>
+                    <p><strong>Persona Generated:</strong> <span id="personaName"></span></p>
+                    <p><strong>Category:</strong> <span id="resultCategory"></span></p>
+                    <p><strong>Subcategory:</strong> <span id="resultSubcategory"></span></p>
+                    
+                    <div class="persona-preview">
+                        <h4>Persona Preview:</h4>
+                        <div class="persona-content" id="personaPreview"></div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 20px;">
+                        <a href="#" id="startSessionLink" class="btn btn-success">Start Mock Session</a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="messageArea"></div>
+        </div>
+    </div>
+
+    <!-- Load simplified authentication system -->
+    <script src="/mk/static/js/simple-auth.js"></script>
+    <!-- Load common utilities -->
+    <script src="/mk/static/js/common-utils.js"></script>
+    <!-- Load subcategories -->
+    <script src="/mk/static/js/subcategories.js"></script>
+    
+    <script>
+        let currentUser = null;
+        let categories = [];
+        let subcategories = {};
+
+        // Initialize page
+        async function initPage() {
+            try {
+                // Load user info
+                await loadUserInfo();
+                
+                // Load categories
+                await loadCategories();
+                
+                // Setup form handlers
+                setupFormHandlers();
+                
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                showError('Failed to load page');
+            }
+        }
+
+        // Load user info
+        async function loadUserInfo() {
+            try {
+                // Check authentication using new system
+                window.simpleAuth.checkAuth();
+
+                const response = await fetch('/mk/api/auth/me', {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Authentication failed');
+                }
+
+                const userData = await response.json();
+                currentUser = userData;
+                
+                document.getElementById('userRole').textContent = userData.role;
+                
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                window.simpleAuth.logout();
+                window.location.href = '/mk/login';
+            }
+        }
+
+        // Load categories
+        async function loadCategories() {
+            try {
+                const response = await fetch('/mk/api/persona-categories', {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load categories');
+                }
+
+                const data = await response.json();
+                // data.categories is a dictionary: {category: [subcategories]}
+                const categoriesDict = data.categories || {};
+                categories = Object.keys(categoriesDict);
+                subcategories = categoriesDict;
+                
+                populateCategories();
+                
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                showError('Failed to load categories: ' + error.message);
+            }
+        }
+
+        // Populate categories dropdown
+        function populateCategories() {
+            const categorySelect = document.getElementById('category');
+            categorySelect.innerHTML = '<option value="">Select a category...</option>';
+            
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        // Setup form handlers
+        function setupFormHandlers() {
+            const categorySelect = document.getElementById('category');
+            const subcategorySelect = document.getElementById('subcategory');
+
+            categorySelect.addEventListener('change', function() {
+                const selectedCategory = this.value;
+                
+                if (selectedCategory) {
+                    // Enable subcategory dropdown
+                    subcategorySelect.disabled = false;
+                    
+                    // Clear existing options
+                    subcategorySelect.innerHTML = '<option value="">Select a subcategory...</option>';
+                    
+                    // Add subcategories for selected category
+                    const categorySubcategories = subcategories[selectedCategory] || [];
+                    categorySubcategories.forEach(subcategory => {
+                        const option = document.createElement('option');
+                        option.value = subcategory;
+                        option.textContent = subcategory;
+                        subcategorySelect.appendChild(option);
+                    });
+                } else {
+                    // Disable subcategory dropdown
+                    subcategorySelect.disabled = true;
+                    subcategorySelect.innerHTML = '<option value="">Select a subcategory...</option>';
+                }
+            });
+        }
+
+        // Generate persona and start session
+        async function generatePersona() {
+            const category = document.getElementById('category').value;
+            const subcategory = document.getElementById('subcategory').value;
+
+            if (!category || !subcategory) {
+                showError('Please select both category and subcategory');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('sessionForm').classList.add('hidden');
+            document.getElementById('loadingSection').classList.remove('hidden');
+            document.getElementById('generateBtn').disabled = true;
+
+            try {
+                // Generate persona
+                const personaResponse = await fetch('/mk/api/expert/generate-persona', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...window.simpleAuth.getAuthHeaders()
+                    },
+                    body: JSON.stringify({
+                        category: category,
+                        subcategory: subcategory
+                    })
+                });
+
+                if (!personaResponse.ok) {
+                    throw new Error('Failed to generate persona');
+                }
+
+                const personaData = await personaResponse.json();
+                const personaId = personaData.persona.id;
+
+                // Start session
+                const sessionResponse = await fetch(`/mk/api/expert/start-session/${personaId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!sessionResponse.ok) {
+                    throw new Error('Failed to start session');
+                }
+
+                const sessionData = await sessionResponse.json();
+                const sessionId = sessionData.session.id;
+
+                // Show results
+                showResults(personaData.persona, sessionId, category, subcategory);
+
+            } catch (error) {
+                console.error('Error creating session:', error);
+                showError('Failed to create session: ' + error.message);
+                
+                // Reset form
+                document.getElementById('sessionForm').classList.remove('hidden');
+                document.getElementById('loadingSection').classList.add('hidden');
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        // Show results
+        function showResults(persona, sessionId, category, subcategory) {
+            // Hide loading
+            document.getElementById('loadingSection').classList.add('hidden');
+            
+            // Show results
+            document.getElementById('resultSection').classList.remove('hidden');
+            
+            // Populate result data
+            document.getElementById('personaName').textContent = persona.name || 'Generated Persona';
+            document.getElementById('resultCategory').textContent = category;
+            document.getElementById('resultSubcategory').textContent = subcategory;
+            document.getElementById('personaPreview').textContent = persona.content || 'No content available';
+            
+            // Set session link
+            const sessionLink = document.getElementById('startSessionLink');
+            sessionLink.href = `/mk/expert/chat/${sessionId}`;
+        }
+
+        // Initialize when page loads
+        window.onload = initPage;
+    </script>
+</body>
+</html>

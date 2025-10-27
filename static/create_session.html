@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Session - Therapy Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info span {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .role-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .create-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .create-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .popup {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .popup h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .popup p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .session-link-container {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .session-link-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8f9fa;
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .persona-display {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #28a745;
+        }
+
+        .persona-display h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .persona-info {
+            display: grid;
+            gap: 15px;
+        }
+
+        .persona-field {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .persona-field label {
+            font-weight: 600;
+            color: #555;
+            min-width: 100px;
+        }
+
+        .persona-field span {
+            color: #333;
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🧠 Create New Session</h1>
+            <div class="header-actions">
+                <div class="user-info">
+                    <span class="role-badge" id="userRole">admin</span>
+                </div>
+                <a href="/mk/admin" class="btn btn-secondary">View Sessions</a>
+                <button onclick="logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="navigation">
+            <a href="/mk/admin" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+
+        <div class="card">
+            <h2>Create New Therapy Session</h2>
+            <form id="createSessionForm" class="create-session-form">
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Abuse & Discrimination">Abuse & Discrimination</option>
+                        <option value="Student Life">Student Life</option>
+                        <option value="Work & Careers">Work & Careers</option>
+                        <option value="LGBTQIA+ Journeys">LGBTQIA+ Journeys</option>
+                        <option value="Love & Relationships">Love & Relationships</option>
+                        <option value="Mental Health">Mental Health</option>
+                        <option value="Self & Growth">Self & Growth</option>
+                        <option value="Sexuality & Desire">Sexuality & Desire</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="subcategory">Subcategory</label>
+                    <select id="subcategory" required>
+                        <option value="">Select Subcategory</option>
+                    </select>
+                </div>
+                <button type="button" class="create-btn" id="generatePersonaBtn">
+                    Generate Persona
+                </button>
+                <button type="button" class="create-btn" id="createSessionBtn" style="display: none; background: #28a745;">
+                    Create Session Link
+                </button>
+            </form>
+        </div>
+
+        <!-- Persona Display Section -->
+        <div id="personaDisplay" class="persona-display" style="display: none;">
+            <h3>Generated Persona</h3>
+            <div class="persona-info">
+                <div class="persona-field">
+                    <label>Name:</label>
+                    <span id="personaName">-</span>
+                </div>
+                <div class="persona-field">
+                    <label>Category:</label>
+                    <span id="personaCategory">-</span>
+                </div>
+                <div class="persona-field">
+                    <label>Subcategory:</label>
+                    <span id="personaSubcategory">-</span>
+                </div>
+                <div class="persona-field">
+                    <label>Age:</label>
+                    <span id="personaAge">-</span>
+                </div>
+                <div class="persona-field">
+                    <label>Background:</label>
+                    <span id="personaBackground">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="messageArea"></div>
+    </div>
+
+    <!-- Loading Popup -->
+    <div class="popup-overlay hidden" id="loadingPopup">
+        <div class="popup">
+            <h2>Generating Persona</h2>
+            <div class="loading">
+                <div class="spinner"></div>
+                <div>Please wait while we generate the persona...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Link Popup -->
+    <div class="popup-overlay hidden" id="sessionLinkPopup">
+        <div class="popup">
+            <h2>Session Created Successfully!</h2>
+            <p>Your therapy session is ready. Share this link with the candidate:</p>
+            <div class="session-link-container">
+                <input type="text" id="sessionLinkInput" readonly class="session-link-input">
+                <button class="btn btn-primary" id="copyLinkBtn">Copy Link</button>
+            </div>
+            <div class="popup-buttons">
+                <button class="btn btn-secondary" id="closeLinkPopupBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load shared subcategories -->
+    <script src="/mk/static/js/subcategories.js"></script>
+    <!-- Load simplified authentication system -->
+    <script src="/mk/static/js/simple-auth.js"></script>
+    <!-- Load common utilities -->
+    <script src="/mk/static/js/common-utils.js"></script>
+    
+    <script>
+        let currentUser = null;
+        let generatedPersona = null;
+
+        // Initialize page
+        async function initPage() {
+            try {
+                // Load user info
+                await loadUserInfo();
+                
+                // Setup category change handler
+                document.getElementById('category').addEventListener('change', function() {
+                    updateSubcategories(this.value);
+                });
+                
+                // Setup button handlers
+                document.getElementById('generatePersonaBtn').addEventListener('click', handleGeneratePersona);
+                document.getElementById('createSessionBtn').addEventListener('click', handleCreateSession);
+                
+                // Setup popup handlers
+                document.getElementById('copyLinkBtn').addEventListener('click', copySessionLink);
+                document.getElementById('closeLinkPopupBtn').addEventListener('click', closeSessionLinkPopup);
+                
+                // Setup click outside to close popups
+                document.getElementById('sessionLinkPopup').addEventListener('click', closePopupOnOutsideClick);
+                document.getElementById('loadingPopup').addEventListener('click', closePopupOnOutsideClick);
+                
+                // Setup escape key to close popups
+                document.addEventListener('keydown', handleEscapeKey);
+                
+                // Initialize subcategories
+                updateSubcategories(document.getElementById('category').value);
+                
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                showError('Failed to load page');
+            }
+        }
+
+        // Load user info
+        async function loadUserInfo() {
+            try {
+                // Check authentication using new system
+                window.simpleAuth.checkAuth();
+
+                const response = await fetch('/mk/api/auth/me', {
+                    headers: {
+                        ...window.simpleAuth.getAuthHeaders()
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        // Authentication failed - try refreshing the tab
+                        console.log('Authentication failed, refreshing tab...');
+                        window.location.reload();
+                        return;
+                    }
+                    throw new Error('Authentication failed');
+                }
+
+                const userData = await response.json();
+                currentUser = userData;
+                
+                // Name display removed - not needed
+                document.getElementById('userRole').textContent = userData.role;
+                
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                window.simpleAuth.logout();
+                window.location.href = '/mk/login';
+            }
+        }
+
+        // updateSubcategories function is now provided by subcategories.js
+
+        // Handle generate persona
+        async function handleGeneratePersona() {
+            const category = document.getElementById('category').value;
+            const subcategory = document.getElementById('subcategory').value;
+            const generateBtn = document.getElementById('generatePersonaBtn');
+            
+            if (!category || !subcategory) {
+                showError('Please select both category and subcategory');
+                return;
+            }
+
+            // Show loading popup
+            showLoadingPopup();
+            generateBtn.disabled = true;
+
+            try {
+                // Generate persona
+                const personaResponse = await fetch('/mk/api/generate-persona', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...window.simpleAuth.getAuthHeaders()
+                    },
+                    body: JSON.stringify({ category, subcategory })
+                });
+
+                if (!personaResponse.ok) {
+                    if (personaResponse.status === 401) {
+                        // Authentication failed - try refreshing the tab
+                        console.log('Authentication failed, refreshing tab...');
+                        window.location.reload();
+                        return;
+                    }
+                    throw new Error('Failed to generate persona');
+                }
+
+                const personaData = await personaResponse.json();
+                console.log('Persona generation response:', personaData);
+                
+                // Check if persona generation was successful
+                if (!personaData.success) {
+                    throw new Error(personaData.message || 'Failed to generate persona');
+                }
+                
+                if (!personaData.persona) {
+                    throw new Error('No persona data returned');
+                }
+                
+                generatedPersona = personaData.persona;
+                console.log('Generated persona:', generatedPersona);
+                
+                // Hide loading popup
+                hideLoadingPopup();
+                
+                // Display persona details
+                displayPersonaDetails(generatedPersona);
+                
+                // Show create session button
+                console.log('Showing create session button');
+                document.getElementById('createSessionBtn').style.display = 'block';
+                generateBtn.style.display = 'none';
+                
+                showSuccess('Persona generated successfully! Click "Create Session Link" to proceed.');
+                
+            } catch (error) {
+                console.error('Error generating persona:', error);
+                hideLoadingPopup();
+                showError('Failed to generate persona: ' + error.message);
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+
+        // Handle create session
+        async function handleCreateSession() {
+            if (!generatedPersona) {
+                showError('Please generate a persona first');
+                return;
+            }
+
+            const createBtn = document.getElementById('createSessionBtn');
+            createBtn.disabled = true;
+            createBtn.textContent = 'Creating...';
+
+            try {
+                // Create session using public endpoint
+                const sessionResponse = await fetch(`/mk/api/public/start-session/${generatedPersona.id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!sessionResponse.ok) {
+                    throw new Error('Failed to create session');
+                }
+
+                const sessionData = await sessionResponse.json();
+                console.log('Session creation response:', sessionData);
+                
+                // Check if session creation was successful
+                if (!sessionData.success) {
+                    throw new Error(sessionData.message || 'Failed to create session');
+                }
+                
+                if (!sessionData.session_id) {
+                    throw new Error('No session ID returned');
+                }
+                
+                // Show session link popup
+                showSessionLinkPopup(sessionData.session_id);
+                
+                // Reset form
+                resetForm();
+                
+            } catch (error) {
+                console.error('Error creating session:', error);
+                showError('Failed to create session: ' + error.message);
+            } finally {
+                createBtn.disabled = false;
+                createBtn.textContent = 'Create Session Link';
+            }
+        }
+
+        // Show loading popup
+        function showLoadingPopup() {
+            document.getElementById('loadingPopup').classList.remove('hidden');
+        }
+
+        // Hide loading popup
+        function hideLoadingPopup() {
+            document.getElementById('loadingPopup').classList.add('hidden');
+        }
+
+        // Show session link popup
+        function showSessionLinkPopup(sessionId) {
+            const sessionLink = `${window.location.origin}/mk/chat/${sessionId}`;
+            document.getElementById('sessionLinkInput').value = sessionLink;
+            document.getElementById('sessionLinkPopup').classList.remove('hidden');
+        }
+
+        // Close session link popup
+        function closeSessionLinkPopup() {
+            document.getElementById('sessionLinkPopup').classList.add('hidden');
+        }
+
+        // Close popup when clicking outside
+        function closePopupOnOutsideClick(event) {
+            if (event.target.classList.contains('popup-overlay')) {
+                event.target.classList.add('hidden');
+            }
+        }
+
+        // Close popup with Escape key
+        function handleEscapeKey(event) {
+            if (event.key === 'Escape') {
+                // Close any open popup
+                const popups = document.querySelectorAll('.popup-overlay:not(.hidden)');
+                popups.forEach(popup => popup.classList.add('hidden'));
+            }
+        }
+
+        // Copy session link
+        function copySessionLink() {
+            const linkInput = document.getElementById('sessionLinkInput');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999); // For mobile devices
+            
+            try {
+                document.execCommand('copy');
+                showSuccess('Session link copied to clipboard!');
+            } catch (err) {
+                // Fallback for modern browsers
+                navigator.clipboard.writeText(linkInput.value).then(() => {
+                    showSuccess('Session link copied to clipboard!');
+                }).catch(() => {
+                    showError('Failed to copy link');
+                });
+            }
+        }
+
+        // Display persona details
+        function displayPersonaDetails(persona) {
+            console.log('displayPersonaDetails called with:', persona);
+            
+            // Check if persona exists and has required structure
+            if (!persona) {
+                console.error('Persona is null or undefined');
+                showError('Persona data is missing');
+                return;
+            }
+            
+            // Extract details from parsed data with safe access
+            const parsed = persona.parsed || {};
+            console.log('Parsed persona data:', parsed);
+            
+            document.getElementById('personaName').textContent = persona.persona_name || parsed.name || 'Not specified';
+            document.getElementById('personaCategory').textContent = persona.category || 'Not specified';
+            document.getElementById('personaSubcategory').textContent = persona.subcategory || 'Not specified';
+            document.getElementById('personaAge').textContent = parsed.age || 'Not specified';
+            document.getElementById('personaBackground').textContent = parsed.background || 'Not specified';
+            
+            // Show the persona display section
+            console.log('Showing persona display section');
+            document.getElementById('personaDisplay').style.display = 'block';
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('createSessionForm').reset();
+            updateSubcategories(document.getElementById('category').value);
+            generatedPersona = null;
+            document.getElementById('generatePersonaBtn').style.display = 'block';
+            document.getElementById('createSessionBtn').style.display = 'none';
+            document.getElementById('personaDisplay').style.display = 'none';
+        }
+
+        // Utility functions are now loaded from common-utils.js
+
+        // Initialize when page loads
+        window.onload = initPage;
+    </script>
+</body>
+</html>
